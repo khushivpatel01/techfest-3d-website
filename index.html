@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECHFEST 2026 // 3D NEXUS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #05050a; margin: 0; overflow: hidden; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        #webgl-canvas { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen relative select-none">
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <div class="relative z-10 min-h-screen flex flex-col justify-between p-6 md:p-12 pointer-events-none">
+        
+        <header class="w-full flex justify-between items-center max-w-7xl mx-auto pointer-events-auto">
+            <div class="font-tech text-xl font-black tracking-widest text-cyan-400">⚡ NEXUS_26</div>
+            <nav class="hidden md:flex space-x-8 font-tech text-xs tracking-widest">
+                <a href="#" class="text-cyan-400 border-b border-cyan-400 pb-1">01 // MATRIX</a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors">02 // EVENTS</a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors">03 // REGISTER</a>
+            </nav>
+        </header>
+
+        <main class="w-full max-w-7xl mx-auto flex flex-col items-start justify-center flex-grow py-20">
+            <div class="max-w-xl pointer-events-auto bg-black/40 p-6 rounded-xl backdrop-blur-sm border border-white/5">
+                <p class="font-tech text-xs tracking-[0.3em] text-violet-400 uppercase mb-3">Welcome to the Next Dimension</p>
+                <h1 class="font-tech text-5xl md:text-7xl font-black tracking-tighter text-white leading-none uppercase mb-6">
+                    Techfest <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500">
+                        Evolution
+                    </span>
+                </h1>
+                <p class="text-gray-400 text-sm font-light tracking-wide mb-8 leading-relaxed">
+                    Interact with the central mainframe. Move your mouse across the screen to warp the gravitational particle field and rotate the tech core.
+                </p>
+                <button class="font-tech text-xs tracking-widest uppercase bg-gradient-to-r from-cyan-500 to-violet-600 text-black font-bold px-8 py-4 shadow-lg shadow-cyan-500/10 hover:scale-105 transition-transform">
+                    ENTER_NEXUS
+                </button>
+            </div>
+        </main>
+
+        <footer class="w-full max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-[10px] font-tech tracking-[0.2em] text-gray-600 border-t border-gray-900 pt-6">
+            <div>SYS_MODEL // THREE.JS WEBGL R128</div>
+            <div class="animate-pulse text-cyan-500/70">● CORE_STATUS_ONLINE</div>
+        </footer>
+    </div>
+
+    <script>
+        // 1. Scene & Camera Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        const renderer = new THREE.WebGLRenderer({ 
+            canvas: document.getElementById('webgl-canvas'), 
+            antialias: true, 
+            alpha: true 
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // 2. Add Lighting (Crucial for 3D shapes to be visible)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0x00ffff, 2);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // 3. Create Central 3D Object (Wireframe Tech Sphere)
+        const geometry = new THREE.IcosahedronGeometry(2, 1);
+        const material = new THREE.MeshBasicMaterial({
+            color: 0x00f3ff,
+            wireframe: true
+        });
+        const techCore = new THREE.Mesh(geometry, material);
+        scene.add(techCore);
+
+        // Position core slightly to the right side on desktop screens
+        if (window.innerWidth > 768) {
+            techCore.position.x = 2.0;
+        }
+        camera.position.z = 5;
+
+        // 4. Create Floating Particle Starfield
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.03,
+            color: 0x8b5cf6,
+            transparent: true,
+            opacity: 0.8
+        });
+        const particleMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particleMesh);
+
+        // 5. Mouse Interaction Tracking
+        let mouseX = 0;
+        let mouseY = 0;
+        window.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) - 0.5;
+            mouseY = (event.clientY / window.innerHeight) - 0.5;
+        });
+
+        // 6. Real-time Animation Render Loop
+        const animate = () => {
+            requestAnimationFrame(animate);
+
+            // Constant rotational drift
+            techCore.rotation.y += 0.005;
+            techCore.rotation.x += 0.002;
+            particleMesh.rotation.y += 0.001;
+
+            // Parallax tracking using mouse position coordinates
+            techCore.position.y = (-mouseY * 0.8);
+            if (window.innerWidth > 768) {
+                techCore.position.x = 2.0 + (mouseX * 0.8);
+            } else {
+                techCore.position.x = mouseX * 0.8;
+            }
+
+            particleMesh.rotation.x = -mouseY * 0.4;
+            particleMesh.rotation.y = mouseX * 0.4;
+
+            renderer.render(scene, camera);
+        };
+        
+        // Start loop immediately
+        animate();
+
+        // 7. Dynamic Window Resize Handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            if (window.innerWidth > 768) {
+                techCore.position.x = 2.0;
+            } else {
+                techCore.position.x = 0;
+            }
+        });
+    </script>
+</body>
+</html>
